@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Circuit — Scene Intelligence for Live Music</title>
+<style>
+  :root {
+    --ink: #1a1a1f;
+    --muted: #5b5b66;
+    --faint: #8a8a96;
+    --line: #e4e4ea;
+    --bg: #ffffff;
+    --panel: #f7f7f9;
+    --accent: #b8472d;
+    --accent-soft: #f4e6e1;
+    --good: #2f7d57;
+    --maxw: 760px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    letter-spacing: 0.1px;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  /* Masthead */
+  header.masthead {
+    border-bottom: 1px solid var(--line);
+    padding: 64px 0 44px;
+  }
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0 0 18px;
+  }
+  h1 {
+    font-size: 44px;
+    line-height: 1.08;
+    margin: 0 0 18px;
+    letter-spacing: -0.5px;
+  }
+  .lede {
+    font-size: 21px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 0;
+    max-width: 640px;
+  }
+  .mission {
+    margin-top: 28px;
+    padding: 16px 20px;
+    background: var(--accent-soft);
+    border-radius: 8px;
+    font-size: 17px;
+    color: #6a2a18;
+  }
+  .mission strong { color: #4d1d10; }
+
+  /* Table of contents */
+  nav.toc {
+    margin: 36px 0 0;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--faint);
+  }
+  nav.toc ol {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+  }
+  nav.toc a { color: var(--muted); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); }
+
+  /* Sections */
+  section { padding: 52px 0; border-bottom: 1px solid var(--line); }
+  section h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--faint);
+    margin: 0 0 8px;
+  }
+  section h3 {
+    font-size: 27px;
+    line-height: 1.2;
+    margin: 0 0 20px;
+    letter-spacing: -0.3px;
+  }
+  p { margin: 0 0 18px; }
+  p.last { margin-bottom: 0; }
+  strong { color: var(--ink); }
+  em { color: var(--muted); }
+
+  ul.clean { margin: 0 0 18px; padding-left: 0; list-style: none; }
+  ul.clean li {
+    position: relative;
+    padding-left: 26px;
+    margin-bottom: 12px;
+  }
+  ul.clean li::before {
+    content: "";
+    position: absolute;
+    left: 4px; top: 11px;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* Layer stack */
+  .stack { margin: 8px 0 0; }
+  .layer {
+    display: flex;
+    gap: 16px;
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+  }
+  .layer:first-child { border-top: none; }
+  .layer .num {
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--accent);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+  }
+  .layer .body h4 { margin: 4px 0 6px; font-size: 18px; }
+  .layer .body p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+  /* Callout panel */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 24px 26px;
+    margin: 8px 0 0;
+  }
+  .panel h4 { margin: 0 0 10px; font-size: 17px; }
+  .panel p:last-child { margin-bottom: 0; }
+
+  /* Two-column scope grid */
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 8px;
+  }
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+  .card h4 { margin: 0 0 8px; font-size: 16px; }
+  .card .tag {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .card p { font-size: 15px; color: var(--muted); margin: 6px 0 0; }
+
+  .success {
+    margin-top: 18px;
+    border-left: 3px solid var(--good);
+    padding: 4px 0 4px 18px;
+    color: var(--ink);
+  }
+  .success .q { color: var(--good); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; }
+
+  /* Business model rows */
+  .biz { margin-top: 8px; }
+  .biz .row {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .biz .row:first-child { border-top: none; }
+  .biz .price {
+    flex: 0 0 132px;
+    font-weight: 700;
+  }
+  .biz .free { color: var(--good); }
+  .biz .paid { color: var(--accent); }
+  .biz .desc { color: var(--muted); font-size: 15.5px; }
+
+  footer {
+    padding: 40px 0 72px;
+    color: var(--faint);
+    font-size: 13px;
+  }
+  footer .wrap > p { margin: 0 0 6px; }
+
+  @media (max-width: 620px) {
+    h1 { font-size: 34px; }
+    .lede { font-size: 19px; }
+    section h3 { font-size: 23px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .biz .row { flex-direction: column; gap: 2px; }
+    .biz .price { flex-basis: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="eyebrow">Circuit · Scene Intelligence System</p>
+    <h1>A computational map of local music scenes.</h1>
+    <p class="lede">
+      Every thriving music scene is held together by knowledge that lives in people's heads —
+      which venues are active, who books them, which towns connect into a touring route.
+      Circuit turns that tacit knowledge into a living graph, inferred from public signals,
+      so the people who need it most don't have to rediscover it one cold email at a time.
+    </p>
+    <div class="mission">
+      <strong>The mission, in one sentence:</strong> reduce the administrative tax on creative
+      people so they can spend more time being creative.
+    </div>
+    <nav class="toc" aria-label="Contents">
+      Contents
+      <ol>
+        <li><a href="#problem">01 · The problem</a></li>
+        <li><a href="#wedge">02 · The wedge</a></li>
+        <li><a href="#how">03 · How it works</a></li>
+        <li><a href="#confidence">04 · Confidence, honestly</a></li>
+        <li><a href="#mvp">05 · The MVP</a></li>
+        <li><a href="#future">06 · Where it goes</a></li>
+        <li><a href="#why-now">07 · Why now</a></li>
+      </ol>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section id="problem">
+    <div class="wrap">
+      <h2>01 — The problem</h2>
+      <h3>Scenes are rich with information for humans, and poor in information for machines.</h3>
+      <p>
+        A well-connected local booker carries an entire ecosystem in their head: the rooms that are
+        actually putting on shows this season, the promoter who quietly runs three of them, the
+        genre each room leans toward, the nearby town that makes a natural second night. That
+        knowledge is real, valuable, and almost entirely <em>illegible to software</em>.
+      </p>
+      <p>
+        The signals exist in public — concert histories, event listings, ticketing pages, venue
+        calendars, social posts — but they are scattered, inconsistent, and contradictory. No
+        single source is trustworthy on its own, and the picture decays constantly as venues open,
+        close, and go quiet.
+      </p>
+      <p class="last">
+        Circuit is <strong>not a directory, a booking tool, or a gig-listing app</strong>. It is a
+        continuously updated graph of relationships and activity, inferred by triangulating those
+        weak public signals into something a machine — and a touring musician — can actually use.
+      </p>
+    </div>
+  </section>
+
+  <section id="wedge">
+    <div class="wrap">
+      <h2>02 — The wedge</h2>
+      <h3>Independent touring musicians, planning their own tours.</h3>
+      <p>
+        The first people Circuit serves are <strong>independent professional musicians who book
+        their own shows</strong> — internationally touring, self-managed, and chronically short on
+        time. Not hobbyists, and not major-label artists with a booking team. The artist at the
+        stage of a career where the music is working but the logistics are a grind.
+      </p>
+      <p>
+        Today that grind means cold emails, Google searches, and asking around. Finding active
+        venues in an unfamiliar region, spotting which towns form a sensible circuit, and
+        surfacing routing opportunities is slow manual detective work.
+      </p>
+      <p class="last">
+        Circuit compresses that work: <strong>find active venues, identify regional circuits, and
+        surface routing opportunities</strong> faster and with far less administrative friction.
+      </p>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>03 — How it works</h2>
+      <h3>Four layers, turning scattered signals into a usable graph.</h3>
+      <div class="stack">
+        <div class="layer">
+          <div class="num">1</div>
+          <div class="body">
+            <h4>Ingestion</h4>
+            <p>Independent <strong>connectors</strong> — one per public source — fetch and normalise
+            raw signals on a scheduled batch basis. Structured APIs, ticketing pages, venue
+            calendars, and web search all flow through a consistent output shape.</p>
+          </div>
+        </div>
+        <div class="layer">
+          <div class="num">2</div>
+          <div class="body">
+            <h4>Inference</h4>
+            <p>A language model, used in <strong>batch — never per query</strong>, deduplicates
+            entities, classifies genres and activity, resolves the same real-world venue across
+            sources, and assigns each entity a holistic confidence score.</p>
+          </div>
+        </div>
+        <div class="layer">
+          <div class="num">3</div>
+          <div class="body">
+            <h4>The scene graph</h4>
+            <p>The product itself: nodes for venues, artists, events, promoters, and regions, joined
+            by edges like <em>performed-at</em>, <em>booked-by</em>, and <em>co-performed</em>.
+            Everything else is built on top of this graph, not the other way around.</p>
+          </div>
+        </div>
+        <div class="layer">
+          <div class="num">4</div>
+          <div class="body">
+            <h4>Application</h4>
+            <p>Regional activity heatmaps, genre filters, tour-routing suggestions, and an
+            opportunity-discovery interface — with confidence shown openly rather than hidden.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="confidence">
+    <div class="wrap">
+      <h2>04 — Confidence, honestly</h2>
+      <h3>No single signal is trusted. Corroboration is everything.</h3>
+      <p>
+        Because the raw material is weak and noisy, Circuit treats confidence as a first-class
+        output, assigned by the inference layer from <em>all</em> available signals rather than a
+        hand-tuned formula. Three principles govern it:
+      </p>
+      <ul class="clean">
+        <li><strong>Multi-source triangulation.</strong> A venue corroborated across a confirmed
+        setlist, an upcoming-events feed, and a web result scores higher than one seen in a single
+        place.</li>
+        <li><strong>Decay over time.</strong> Confidence degrades without fresh signal. A room that
+        was busy last year but silent since is surfaced as exactly that — once active, now
+        uncertain.</li>
+        <li><strong>Honest by default.</strong> Low-confidence findings are shown with caveats, not
+        suppressed. A tentative venue hint is still useful to an artist who can verify it
+        independently.</li>
+      </ul>
+      <div class="panel">
+        <h4>Why a model, not a weighted algorithm</h4>
+        <p class="last">New signal types arrive constantly — a new ticketing platform, a newly
+        indexed social source. A holistic model-driven score adapts as the inputs evolve, where a
+        hand-coded weighting would need re-tuning every time the world changes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="mvp">
+    <div class="wrap">
+      <h2>05 — The MVP</h2>
+      <h3>Prove that real scene structure emerges from weak signals.</h3>
+      <p>
+        The first build is deliberately constrained: validate whether meaningful, stable scene
+        structure actually emerges from aggregated weak signals in a small region — before
+        investing in scale, accounts, or monetisation.
+      </p>
+      <div class="grid2">
+        <div class="card">
+          <span class="tag">Primary region</span>
+          <h4>Okanagan Valley</h4>
+          <p>A thin-signal stress test and a place we can check against ground truth.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Secondary region</span>
+          <h4>Vancouver / BC</h4>
+          <p>A denser market to validate that the same approach holds when signal is plentiful.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Scope</span>
+          <h4>Venues + events</h4>
+          <p>With basic artist and promoter signals. A periodically refreshed dataset snapshot.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Surface</span>
+          <h4>Heatmap + genre filter</h4>
+          <p>A simple visualisation of regional activity — enough to read the scene at a glance.</p>
+        </div>
+      </div>
+      <div class="success">
+        <div class="q">Success criterion</div>
+        Does Circuit surface plausible venue stops for a touring artist that they would not have
+        easily found otherwise?
+      </div>
+    </div>
+  </section>
+
+  <section id="future">
+    <div class="wrap">
+      <h2>06 — Where it goes</h2>
+      <h3>A community resource first, a business second.</h3>
+      <p>
+        The long-term defensibility is a <strong>feedback loop</strong> that improves the graph
+        as people use it — framed as contributing to a shared resource, not filing bug reports
+        with a tech company:
+      </p>
+      <ul class="clean">
+        <li><strong>Dual review (the Airbnb model).</strong> Venue and artist rate each other after
+        a show; neither sees the other's review until both submit. Honest data, no retaliation.</li>
+        <li><strong>Lightweight corroboration.</strong> A simple "I was there" confirmation —
+        volume matters more than depth.</li>
+        <li><strong>Post-event confirmation & claiming.</strong> "Did this show happen?" and the
+        ability for venues and artists to claim and verify their own profile.</li>
+      </ul>
+      <p>The business model follows the trust, not the other way around:</p>
+      <div class="biz">
+        <div class="row">
+          <div class="price free">Free</div>
+          <div class="desc"><strong>Discovery layer</strong> — heatmaps, venue profiles, routing
+          suggestions. Free users help build the graph.</div>
+        </div>
+        <div class="row">
+          <div class="price paid">Paid</div>
+          <div class="desc"><strong>Outreach layer</strong> — contact discovery, correspondence
+          tracking, tour project management.</div>
+        </div>
+        <div class="row">
+          <div class="price paid">~$50–100</div>
+          <div class="desc"><strong>Per-tour activation</strong> — a one-time fee, not a
+          subscription, timed to the moment of clear value: when an artist begins reaching out to
+          venues.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="why-now">
+    <div class="wrap">
+      <h2>07 — Why now</h2>
+      <h3>Two things changed that make weak-signal synthesis viable.</h3>
+      <ul class="clean">
+        <li><strong>The signals became reachable.</strong> Sources that were previously locked away
+        — including professional Facebook event posts — are now broadly web-indexed, making them
+        discoverable through ordinary search infrastructure.</li>
+        <li><strong>The synthesis became affordable.</strong> Batch language-model inference can now
+        read messy, contradictory, multi-source evidence and resolve it into clean entities and
+        calibrated confidence at a cost that makes mapping a whole region practical.</li>
+      </ul>
+      <p class="last">
+        The knowledge a great local booker carries in their head has, until now, been impossible to
+        scale. For the first time it is computationally legible — and Circuit is the system that
+        makes it so.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Circuit</strong> — Scene Intelligence System · Networked Localism</p>
+    <p>Internal vision &amp; business overview. See <code>CLAUDE.md</code> for architecture and
+    <code>README.md</code> to start building.</p>
+  </div>
+</footer>
+
+</body>
+</html>
